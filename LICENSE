@@ -1,0 +1,48 @@
+MIT License
+
+Copyright (c) 2026 audio_track_separa contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Third-party notices
+-------------------
+
+This project's own source code is MIT licensed. It integrates with (but does
+not bundle) several third-party projects whose licences are independent:
+
+  * Demucs v4 / HTDemucs  - https://github.com/adefossez/demucs
+      Code: MIT. Pretrained weight licences are unclear / research oriented;
+      the 6-source variant may fall under CC-BY-NC. You are responsible for
+      verifying the weight licence before commercial use.
+
+  * python-audio-separator - https://github.com/nomadkaraoke/python-audio-separator
+  * Ultimate Vocal Remover  - https://github.com/Anjok07/ultimatevocalremovergui
+      Code: MIT. Individual model weights are contributed by the UVR community
+      and may carry their own terms; verify before commercial use.
+
+  * MDX-Net (KUIELab)       - https://github.com/kuielab/mdx-net
+  * BS-RoFormer             - https://arxiv.org/abs/2309.02612
+  * Mel-Band RoFormer       - https://arxiv.org/abs/2310.01809
+  * Music-Source-Separation-Training - https://github.com/ZFTurbo/Music-Source-Separation-Training
+
+No third-party code, model weights or assets are redistributed with this
+repository. All these components are optional and are only used if the user
+installs them from their upstream sources.

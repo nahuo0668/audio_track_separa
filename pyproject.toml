@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-track-separa"
+version = "0.1.0"
+description = "High quality vocal / accompaniment (karaoke) separation with a hybrid DSP + AI engine architecture and a local web UI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "audio_track_separa" }]
+keywords = ["music", "source-separation", "karaoke", "vocal-removal", "demucs", "roformer", "mdx-net"]
+
+# The core only needs NumPy (+ optional SciPy). Everything AI related is an opt-in extra
+# so that the application always starts and can always separate audio out of the box.
+dependencies = [
+    "numpy>=1.23",
+]
+
+[project.optional-dependencies]
+# Recommended: better resampling / filtering
+dsp = ["scipy>=1.10"]
+# Local file decoding for proprietary formats + FLAC/MP3 export
+ffmpeg = []  # ffmpeg is an external binary, see README
+# PyTorch based engines (Demucs v4 / HTDemucs and MDXC / RoFormer checkpoints)
+torch = ["torch>=2.0", "torchaudio>=2.0"]
+demucs = ["demucs>=4.0"]
+# Huge model zoo (MDX-Net ONNX, VR arch, RoFormer) as an engine backend
+audio-separator = ["audio-separator>=0.30"]
+# ONNX based engines
+onnx = ["onnxruntime>=1.16", "onnx>=1.14"]
+# Production HTTP server (the built-in server is pure stdlib and always available)
+server = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+ats = "audio_track_separa.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["audio_track_separa*"]
+
+[tool.setuptools.package-data]
+audio_track_separa = ["server/static/*", "resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

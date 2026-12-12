@@ -1,0 +1,24 @@
+# audio_track_separa - runtime requirements
+#
+# Core (always required, gives a fully working classical DSP separator):
+numpy>=1.23
+
+# Strongly recommended (faster/cleaner resampling & filtering):
+scipy>=1.10
+
+# ---------------------------------------------------------------------------
+# Optional AI engine backends. Install one (or several) to unlock the high
+# quality models. The application auto-detects which ones are present.
+# ---------------------------------------------------------------------------
+# PyTorch stack -> Demucs v4 / HTDemucs + MDXC / BS-RoFormer / Mel-Band RoFormer
+#   pip install torch torchaudio
+#   pip install demucs
+#   pip install audio-separator          # MDX-Net ONNX, VR arch, RoFormer zoo
+#
+# ONNX runtime (CPU or GPU) for MDX-Net .onnx models directly:
+#   pip install onnxruntime             # CPU
+#   pip install onnxruntime-gpu         # CUDA
+#
+# The local web UI uses the Python standard library HTTP server (zero extra
+# dependencies). If you prefer a production ASGI server:
+#   pip install fastapi uvicorn python-multipart

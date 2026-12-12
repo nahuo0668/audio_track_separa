@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>audio_track_separa · 人声/伴奏高质量分离</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%9A%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="bg-grid"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🎚️</div>
+    <div>
+      <h1>audio_track_separa</h1>
+      <p class="tagline">人声 / 伴奏 高质量分离 · <span id="version">v0.1.0</span></p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="chip" id="deviceBadge" title="推理设备">检测中…</div>
+    <div class="chip ghost" id="engineBadge" title="可用引擎">引擎</div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============== LEFT: input + settings ============== -->
+  <section class="col-left">
+    <div class="card" id="uploadCard">
+      <div class="card-head">
+        <h2>1 · 选择音频</h2>
+        <span class="hint">支持 WAV / FLAC / MP3 / M4A / OGG / 视频容器</span>
+      </div>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="audio/*,video/*" hidden />
+        <div class="dz-icon">⬆️</div>
+        <div class="dz-title">拖拽文件到此处，或 <button class="link" id="pickBtn">点击选择</button></div>
+        <div class="dz-sub">文件仅在本机处理，不会上传到任何服务器</div>
+      </div>
+      <div class="file-info hidden" id="fileInfo">
+        <div class="fi-name" id="fiName"></div>
+        <div class="fi-meta" id="fiMeta"></div>
+        <div class="fi-actions">
+          <button class="btn ghost small" id="replaceBtn">更换文件</button>
+          <span class="ok-dot"></span><span class="ok-text">已就绪</span>
+        </div>
+      </div>
+      <div class="upload-progress hidden" id="uploadProgress">
+        <div class="bar"><div class="bar-fill" id="uploadBar"></div></div>
+        <div class="muted small" id="uploadText">上传中…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>2 · 分离设置</h2>
+        <span class="hint">默认高质量档位</span>
+      </div>
+
+      <label class="field-label">输出模式</label>
+      <div class="seg" id="stemMode">
+        <button class="seg-btn active" data-stems="vocals,instrumental">两轨 · 人声+伴奏</button>
+        <button class="seg-btn" data-stems="vocals,instrumental,drums,bass,other">多轨 · 含鼓/贝斯</button>
+      </div>
+
+      <label class="field-label">引擎 / 模型</label>
+      <div class="row2">
+        <select id="engineSelect"></select>
+        <select id="modelSelect"></select>
+      </div>
+      <div class="muted small" id="modelNote"></div>
+
+      <label class="field-label">质量档位</label>
+      <div class="seg" id="presetSeg">
+        <button class="seg-btn" data-preset="fast">极速</button>
+        <button class="seg-btn" data-preset="balanced">平衡</button>
+        <button class="seg-btn active" data-preset="high">高质量</button>
+        <button class="seg-btn" data-preset="extreme">极致</button>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label class="field-label">输出格式</label>
+          <select id="formatSelect">
+            <option value="wav">WAV · 24bit</option>
+            <option value="flac">FLAC · 无损压缩</option>
+            <option value="mp3">MP3 · 320k</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">试听预览</label>
+          <select id="previewSelect">
+            <option value="">完整处理</option>
+            <option value="30">先处理前 30 秒</option>
+            <option value="15">先处理前 15 秒</option>
+          </select>
+        </div>
+      </div>
+
+      <details class="advanced" id="advancedBox">
+        <summary>高级参数 / 多模型集成</summary>
+        <div class="adv-body">
+          <div class="slider-row">
+            <div class="slider-head"><span>提取力度 (aggression)</span><span class="val" id="aggVal">0</span></div>
+            <input type="range" id="aggSlider" min="-100" max="100" step="5" value="0" />
+            <div class="muted small">正值更偏向保留人声，负值更偏向去除人声（伴奏更干净）</div>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>人声降噪</span><span class="val" id="dnVal">0</span></div>
+            <input type="range" id="dnSlider" min="0" max="100" step="5" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>人声去混响</span><span class="val" id="drVal">0</span></div>
+            <input type="range" id="drSlider" min="0" max="100" step="5" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>伴奏人声残留抑制</span><span class="val" id="rbVal">0</span></div>
+            <input type="range" id="rbSlider" min="0" max="100" step="5" value="0" />
+          </div>
+          <label class="field-label">集成算法</label>
+          <select id="ensembleAlgo"></select>
+          <label class="field-label">额外集成模型（可多选，需已安装对应引擎）</label>
+          <select id="ensembleModels" multiple size="5"></select>
+          <div class="muted small">选择 2 个以上模型时结果会按算法融合，通常更干净但耗时成倍增加。</div>
+        </div>
+      </details>
+
+      <button class="btn primary" id="startBtn" disabled>
+        <span>开始分离</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============== RIGHT: processing + results ============== -->
+  <section class="col-right">
+    <div class="card hidden" id="progressCard">
+      <div class="card-head">
+        <h2>处理中</h2>
+        <span class="hint" id="progressModel"></span>
+      </div>
+      <div class="progress-wrap">
+        <div class="ring" id="progressRing" style="--p:0">
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-meta">
+          <div class="stage" id="progressStage">排队中…</div>
+          <div class="muted small" id="progressTime">-</div>
+          <button class="btn ghost small" id="cancelBtn">取消任务</button>
+        </div>
+      </div>
+      <details class="advanced">
+        <summary>处理日志</summary>
+        <pre class="log" id="progressLog"></pre>
+      </details>
+    </div>
+
+    <div class="card hidden" id="resultsCard">
+      <div class="card-head">
+        <h2>3 · 试听与导出</h2>
+        <span class="hint" id="resultMeta"></span>
+      </div>
+
+      <div class="transport">
+        <button class="btn round" id="playBtn" title="播放/暂停">▶</button>
+        <div class="timecode"><span id="curTime">0:00</span> / <span id="durTime">0:00</span></div>
+        <div class="ab">
+          <button class="seg-btn active" data-ab="stems">分离结果</button>
+          <button class="seg-btn" data-ab="mix">对比原曲</button>
+        </div>
+        <div class="master-vol">
+          <span>🔊</span><input type="range" id="masterVol" min="0" max="100" value="90" />
+        </div>
+      </div>
+
+      <div class="stems" id="stems"></div>
+
+      <div class="result-actions">
+        <button class="btn ghost small" id="loopBtn">🔁 循环播放</button>
+        <button class="btn ghost small" id="downloadAllBtn">⬇ 全部下载</button>
+        <span class="muted small" id="reconBadge"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>历史任务</h2>
+        <button class="link small" id="refreshHistory">刷新</button>
+      </div>
+      <div class="history" id="history"><div class="muted small">暂无任务</div></div>
+    </div>
+
+    <div class="card about">
+      <div class="card-head"><h2>关于</h2></div>
+      <p class="muted small">
+        混合式分离架构：内置零依赖经典 DSP 引擎（立体声中心提取 + REPET 时间中值背景建模 + 软掩码），
+        可选接入 Demucs v4 / MDX-Net / VR / BS-RoFormer / Mel-Band RoFormer 等开源模型。
+        处理全程本机运行。模型版权归原作者，详见 <code>docs/RESEARCH.md</code>。
+      </p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<audio id="audioStems" preload="auto"></audio>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
