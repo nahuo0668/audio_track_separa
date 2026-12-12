@@ -13,7 +13,18 @@ scipy>=1.10
 # PyTorch stack -> Demucs v4 / HTDemucs + MDXC / BS-RoFormer / Mel-Band RoFormer
 #   pip install torch torchaudio
 #   pip install demucs
-#   pip install audio-separator          # MDX-Net ONNX, VR arch, RoFormer zoo
+#   pip install audio-separator audioread  # MDX-Net ONNX, VR arch, RoFormer zoo
+#
+# IMPORTANT compatibility notes for audio-separator:
+#   * audio-separator needs `audioread` (a transitive dep that is easy to miss;
+#     without it the engine imports fine at top level but fails at inference).
+#   * torch and torchvision MUST be a matching pair (same CUDA build / release),
+#     e.g. torch 2.11.x <-> torchvision 0.26.x. A mismatched torchvision makes
+#     `import torchvision` raise `torch_new_stable_ivalue` / `torchvision::nms
+#     does not exist`, which silently breaks the file/numpy inference path.
+#   * Install torch AFTER (or together with) the right torchvision; running
+#     `pip install audio-separator` may pull a CPU torch and downgrade your
+#     CUDA build — reinstall the CUDA wheels afterwards if that happens.
 #
 # ONNX runtime (CPU or GPU) for MDX-Net .onnx models directly:
 #   pip install onnxruntime             # CPU

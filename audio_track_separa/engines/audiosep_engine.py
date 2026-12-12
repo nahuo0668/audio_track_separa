@@ -55,6 +55,90 @@ MODELS: Tuple[ModelSpec, ...] = (
         source="https://huggingface.co/",
     ),
     ModelSpec(
+        id="model_bs_roformer_ep_937_sdr_10.5309.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="BS-RoFormer (Viperx-1053, SDR 10.5)",
+        stems=("vocals", "instrumental"),
+        size_mb=640.0,
+        sdr={"vocals": 10.5},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/",
+        notes="BS-RoFormer 的另一款官方发布权重，适合在 1297/1296 效果不佳时对比。",
+    ),
+    ModelSpec(
+        id="BS_Inst_EXP_VRL.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="BS-RoFormer Inst EXP Value-Residual (Unwa)",
+        stems=("instrumental",),
+        size_mb=640.0,
+        sdr={},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/pcunwa/BS-Roformer-Inst-EXP-Value-Residual",
+        notes="专门做伴奏提取的人声/伴奏分离变体，由 Unwa 训练。",
+    ),
+    ModelSpec(
+        id="melband_roformer_inst_v1.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="MelBand RoFormer Kim | Inst V1 (Unwa)",
+        stems=("instrumental",),
+        size_mb=620.0,
+        sdr={},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/pcunwa/Mel-Band-Roformer-Inst",
+        notes="Kim Mel-Band RoFormer 的伴奏提取版本 V1。",
+    ),
+    ModelSpec(
+        id="melband_roformer_inst_v2.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="MelBand RoFormer Kim | Inst V2 (Unwa)",
+        stems=("instrumental",),
+        size_mb=620.0,
+        sdr={},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/pcunwa/Mel-Band-Roformer-Inst",
+        notes="Kim Mel-Band RoFormer 的伴奏提取版本 V2。",
+    ),
+    ModelSpec(
+        id="melband_roformer_instvoc_duality_v1.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="MelBand RoFormer Kim | InstVoc Duality V1 (Unwa)",
+        stems=("vocals", "instrumental"),
+        size_mb=620.0,
+        sdr={},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/pcunwa/Mel-Band-Roformer-InstVoc-Duality",
+        notes="人声与伴奏双轨联合训练的 MelBand RoFormer。",
+    ),
+    ModelSpec(
+        id="melband_roformer_instvox_duality_v2.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="MelBand RoFormer Kim | InstVoc Duality V2 (Unwa)",
+        stems=("vocals", "instrumental"),
+        size_mb=620.0,
+        sdr={},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/pcunwa/Mel-Band-Roformer-InstVoc-Duality",
+        notes="人声与伴奏双轨联合训练的 MelBand RoFormer V2。",
+    ),
+    ModelSpec(
+        id="MelBandRoformer.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="Mel-Band RoFormer | Vocals (KimberleyJSN 原版)",
+        stems=("vocals", "instrumental"),
+        size_mb=620.0,
+        sdr={"vocals": 12.6},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/KimberleyJSN/melbandroformer",
+        notes="Kimberley Jensen 训练的原版 Mel-Band RoFormer 人声模型。",
+    ),
+    ModelSpec(
         id="vocals_mel_band_roformer.ckpt",
         engine="audio-separator",
         arch="mdxc",
@@ -65,6 +149,18 @@ MODELS: Tuple[ModelSpec, ...] = (
         license="MIT (code) / weights: see UVR model repo",
         source="https://huggingface.co/",
         notes="Mel-Band RoFormer，人声细节与高频保留优秀。",
+    ),
+    ModelSpec(
+        id="mel_band_roformer_karaoke_aufr33_viperx_sdr_10.1956.ckpt",
+        engine="audio-separator",
+        arch="mdxc",
+        friendly_name="Mel-Band RoFormer Karaoke (aufr33 & viperx, SDR 10.2)",
+        stems=("vocals", "instrumental"),
+        size_mb=620.0,
+        sdr={"vocals": 10.2},
+        license="MIT (code) / weights: see UVR model repo",
+        source="https://huggingface.co/",
+        notes="卡拉OK导向的 Mel-Band RoFormer，主唱去除更彻底。",
     ),
     ModelSpec(
         id="mel_band_roformer_kim_ft_unwa.ckpt",
@@ -155,6 +251,38 @@ class AudioSeparatorEngine(SeparationEngine):
     name = "audio-separator"
     label = "UVR 模型库（MDX-Net / VR / RoFormer）"
     requires = ("audio_separator",)
+
+    @classmethod
+    def probe(cls) -> Tuple[bool, str]:
+        """Deep import check.
+
+        Importing the top-level package is not enough: ``audio-separator`` pulls
+        a stack of transitive deps (audioread, torchvision, onnx2torch, ...) that
+        may be missing or ABI-mismatched.  If only the top-level import is tested
+        the engine looks "available" and then silently fails at separation time,
+        which makes the pipeline fall back to the classical engine without the
+        user noticing.  Import the real inference module here so the UI shows an
+        accurate status.
+        """
+        try:
+            from audio_separator.separator import Separator  # noqa: F401
+        except Exception as exc:
+            return False, (
+                f"audio-separator 运行时不可用（{exc.__class__.__name__}: {exc}）。"
+                "请先 `pip install audio-separator audioread`，并确认 torch/torchvision 版本配套"
+            )
+        try:
+            import torch
+        except Exception:
+            return True, "ok（未检测到 torch，仅 ONNX 模型可用）"
+        try:
+            import torchvision  # noqa: F401
+        except Exception as exc:  # torchvision ABI mismatch crashes torch loading
+            return False, (
+                f"torchvision 与 torch 版本不匹配（{exc.__class__.__name__}: {exc}）。"
+                "请安装与 torch 配套的 torchvision（例如 torch 2.11 <-> torchvision 0.26）"
+            )
+        return True, "ok"
 
     def models(self) -> List[ModelSpec]:
         return list(MODELS)

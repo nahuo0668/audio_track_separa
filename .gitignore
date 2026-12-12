@@ -35,3 +35,7 @@ models/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Large AI model wheel installers (not part of the source repo)
+cuda_whl/
+
